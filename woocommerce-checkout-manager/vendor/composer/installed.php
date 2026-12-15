@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'quadlayers/woocommerce-checkout-manager',
-        'pretty_version' => 'v7.9.10',
-        'version' => '7.9.10.0',
-        'reference' => '3a53b7151cf6fafe1c019b8667565e4d550289bb',
+        'pretty_version' => 'v7.9.11',
+        'version' => '7.9.11.0',
+        'reference' => '046bee336c4b96e03e33293c381fc6c1ef7d9c2f',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -65,9 +65,9 @@
             'dev_requirement' => false,
         ),
         'quadlayers/woocommerce-checkout-manager' => array(
-            'pretty_version' => 'v7.9.10',
-            'version' => '7.9.10.0',
-            'reference' => '3a53b7151cf6fafe1c019b8667565e4d550289bb',
+            'pretty_version' => 'v7.9.11',
+            'version' => '7.9.11.0',
+            'reference' => '046bee336c4b96e03e33293c381fc6c1ef7d9c2f',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

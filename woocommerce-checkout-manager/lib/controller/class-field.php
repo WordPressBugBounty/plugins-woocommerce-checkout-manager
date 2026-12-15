@@ -442,4 +442,75 @@ class Field extends Controller {
 			}
 		}
 	}
+
+	/**
+	 * Escape the value of a custom field registered in the admin order data meta box.
+	 *
+	 * WooCommerce prints the values of the "view" branch through wp_kses_post(),
+	 * which rebuilds whitespace-led pseudo tags stored at checkout into real
+	 * markup. The value is escaped here so WooCommerce never reads the raw order
+	 * meta for display.
+	 *
+	 * @param array           $admin_field Field as registered in the WooCommerce admin fields.
+	 * @param string          $meta_key    Order meta key of the field.
+	 * @param \WC_Order|false $order       Order object.
+	 * @param bool            $has_order   Whether WooCommerce passed the order to the filter.
+	 * @param string|null     $context     Context of fields (view or edit).
+	 * @return array
+	 */
+	protected function escape_admin_order_field( $admin_field, $meta_key, $order, $has_order, $context ) {
+		if ( 'edit' === $context ) {
+			if ( ! $has_order ) {
+				// Order-less call (e.g. WC_Meta_Box_Order_Data::init_address_fields()), its result may be reused to display values.
+				$admin_field['show'] = false;
+			}
+			// The edit form escapes the value itself with esc_attr().
+			return $admin_field;
+		}
+
+		if ( ! $order instanceof \WC_Order ) {
+			// Without the order the value can't be escaped, don't let WooCommerce print the raw meta.
+			$admin_field['show'] = false;
+			return $admin_field;
+		}
+
+		$value = $order->get_meta( $meta_key, true );
+
+		if ( is_array( $value ) ) {
+			$value = implode( ', ', array_filter( $value, 'is_scalar' ) );
+		}
+
+		$value = is_scalar( $value ) ? esc_html( (string) $value ) : '';
+
+		if ( '' !== $value ) {
+			$admin_field['value'] = $value;
+		} else {
+			$admin_field['show'] = false;
+		}
+
+		return $admin_field;
+	}
+
+	/**
+	 * Get the order of the current admin order screen.
+	 * Fallback for WooCommerce versions that don't pass the order to the filter.
+	 *
+	 * @return \WC_Order|false
+	 */
+	protected function get_current_admin_order() {
+		global $theorder, $post;
+
+		if ( $theorder instanceof \WC_Order ) {
+			return $theorder;
+		}
+
+		if ( $post instanceof \WP_Post && 'shop_order' === $post->post_type ) {
+			$order = wc_get_order( $post->ID );
+			if ( $order instanceof \WC_Order ) {
+				return $order;
+			}
+		}
+
+		return false;
+	}
 }

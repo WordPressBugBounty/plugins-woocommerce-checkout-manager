@@ -5,7 +5,7 @@ Tags: woocommerce checkout, checkout editor, checkout fields, checkout manager, 
 Requires at least: 4.7
 Requires PHP: 5.6
 Tested up to: 7.1
-Stable tag: 7.9.10
+Stable tag: 7.9.11
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 WC requires at least: 4.0
@@ -147,6 +147,10 @@ In the meantime, you can still use the plugin by ensuring your checkout page use
 The compiled assets of the bundled `franmastromarino/wp-plugin-feedback` library are built from its public repository: https://github.com/franmastromarino/wp-plugin-feedback
 
 == Changelog ==
+
+= 7.9.11 =
+* fix: security, unauthenticated stored cross-site scripting via custom shipping checkout fields in the admin order screen (CVE-2026-136532). Reported by Mohamed Amgad Khater (Wordfence)
+* fix: security, custom billing fields values are escaped before being displayed in the admin order screen
 
 = 7.9.10 =
 * WooCommerce 11.3.1 compatibility

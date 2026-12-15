@@ -19,7 +19,7 @@ class Field_Billing extends Field {
 
 		add_action( 'wooccm_sections_header', array( $this, 'add_header' ) );
 		add_action( 'woocommerce_sections_' . WOOCCM_PREFIX, array( $this, 'add_section' ), 99 );
-		add_filter( 'woocommerce_admin_billing_fields', array( $this, 'add_admin_billing_fields' ), 999 );
+		add_filter( 'woocommerce_admin_billing_fields', array( $this, 'add_admin_billing_fields' ), 999, 3 );
 		// add_filter('woocommerce_admin_shipping_fields', array($this, 'add_admin_shipping_fields'));
 		// add_action('woocommerce_admin_order_data_after_billing_address', array($this, 'add_order_data'));
 	}
@@ -80,13 +80,27 @@ class Field_Billing extends Field {
 	// Admin Order
 	// ---------------------------------------------------------------------------
 
-	public function add_admin_billing_fields( $billing_fields ) {
+	/**
+	 * Register the custom billing fields in the admin order data meta box.
+	 *
+	 * @param array                $billing_fields Billing fields.
+	 * @param \WC_Order|false|null $order          Order object.
+	 * @param string|null          $context        Context of fields (view or edit).
+	 * @return array
+	 */
+	public function add_admin_billing_fields( $billing_fields, $order = null, $context = null ) {
 		$fields = Plugin::instance()->billing->get_fields();
 		if ( ! $fields ) {
 			return $billing_fields;
 		}
 
 		$template = Plugin::instance()->billing->get_template_types();
+
+		$has_order = $order instanceof \WC_Order;
+
+		if ( ! $has_order ) {
+			$order = $this->get_current_admin_order();
+		}
 
 		foreach ( $fields as $field_id => $field ) {
 
@@ -113,6 +127,8 @@ class Field_Billing extends Field {
 			$billing_fields[ $field['name'] ]['value']         = null;
 			$billing_fields[ $field['name'] ]['class']         = join( ' ', $field['class'] );
 			$billing_fields[ $field['name'] ]['wrapper_class'] = 'wooccm-premium-field';
+
+			$billing_fields[ $field['name'] ] = $this->escape_admin_order_field( $billing_fields[ $field['name'] ], sprintf( '_%s', (string) $field['key'] ), $order, $has_order, $context );
 		}
 
 		return $billing_fields;

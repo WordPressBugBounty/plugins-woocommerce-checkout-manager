@@ -19,7 +19,7 @@ class Field_Shipping extends Field {
 
 		add_action( 'wooccm_sections_header', array( $this, 'add_header' ) );
 		add_action( 'woocommerce_sections_' . WOOCCM_PREFIX, array( $this, 'add_section' ), 99 );
-		add_filter( 'woocommerce_admin_shipping_fields', array( $this, 'add_admin_shipping_fields' ), 999 );
+		add_filter( 'woocommerce_admin_shipping_fields', array( $this, 'add_admin_shipping_fields' ), 999, 3 );
 	}
 
 	public static function instance() {
@@ -75,13 +75,32 @@ class Field_Shipping extends Field {
 		}
 	}
 
-	public function add_admin_shipping_fields( $shipping_fields ) {
+	/**
+	 * Register the custom shipping fields in the admin order data meta box.
+	 *
+	 * WooCommerce prints the shipping values of the "view" branch through
+	 * wp_kses_post() only, which rebuilds whitespace-led pseudo tags stored by
+	 * a guest into real markup (CVE-2026-136532). The value is escaped here so
+	 * WooCommerce never reads the raw order meta for display.
+	 *
+	 * @param array                $shipping_fields Shipping fields.
+	 * @param \WC_Order|false|null $order           Order object.
+	 * @param string|null          $context         Context of fields (view or edit).
+	 * @return array
+	 */
+	public function add_admin_shipping_fields( $shipping_fields, $order = null, $context = null ) {
 		$fields = Plugin::instance()->shipping->get_fields();
 		if ( ! $fields ) {
 			return $shipping_fields;
 		}
 
 		$template = Plugin::instance()->shipping->get_template_types();
+
+		$has_order = $order instanceof \WC_Order;
+
+		if ( ! $has_order ) {
+			$order = $this->get_current_admin_order();
+		}
 
 		foreach ( $fields as $field_id => $field ) {
 
@@ -108,6 +127,8 @@ class Field_Shipping extends Field {
 			$shipping_fields[ $field['name'] ]['value']         = null;
 			$shipping_fields[ $field['name'] ]['class']         = join( ' ', $field['class'] );
 			$shipping_fields[ $field['name'] ]['wrapper_class'] = 'wooccm-premium-field';
+
+			$shipping_fields[ $field['name'] ] = $this->escape_admin_order_field( $shipping_fields[ $field['name'] ], sprintf( '_%s', (string) $field['key'] ), $order, $has_order, $context );
 		}
 
 		return $shipping_fields;
